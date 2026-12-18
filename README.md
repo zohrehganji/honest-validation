@@ -1,5 +1,9 @@
 # honest-validation
 
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/zohrehganji/honest-validation/blob/main/examples/demo.ipynb)
+
+Try it in your browser: the Colab demo installs the tool, runs it on the synthetic example CSV, and shows the report. No real patient data.
+
 A small validation toolkit for medical imaging prediction models built on
 small cohorts. It answers one question: **how much should you trust this
 number?**
