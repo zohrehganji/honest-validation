@@ -19,7 +19,17 @@ hiding it behind a single number.
 
 ## Install
 
+Install directly from GitHub:
+
 ```bash
+pip install git+https://github.com/zohrehganji/honest-validation.git
+```
+
+Or clone the repository and install from the local copy:
+
+```bash
+git clone https://github.com/zohrehganji/honest-validation.git
+cd honest-validation
 pip install .
 ```
 
