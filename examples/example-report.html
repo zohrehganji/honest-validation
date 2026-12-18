@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Validation report</title><style>
+body { font-family: -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;
+  color: #1c2733; margin: 0; background: #f4f6f8; }
+main { max-width: 880px; margin: 0 auto; padding: 32px 24px 56px;
+  background: #fff; }
+h1 { font-size: 26px; margin: 0 0 4px; }
+h2 { font-size: 18px; margin: 34px 0 10px; border-bottom: 2px solid #1f5fa8;
+  padding-bottom: 5px; }
+p, li { line-height: 1.55; font-size: 15px; }
+.sub { color: #5a6a78; margin-top: 0; }
+table { border-collapse: collapse; margin: 12px 0; font-size: 14px; }
+th, td { border: 1px solid #d8dde3; padding: 6px 12px; text-align: right; }
+th { background: #eef3f8; }
+td:first-child, th:first-child { text-align: left; }
+.warn { background: #fff7e8; border: 1px solid #e3c07a; border-radius: 6px;
+  padding: 12px 18px; }
+.warn li { margin: 6px 0; }
+.plots { display: flex; flex-wrap: wrap; gap: 18px; }
+figure { margin: 0; }
+figcaption { font-size: 13px; color: #5a6a78; max-width: 460px; }
+.headline { display: flex; flex-wrap: wrap; gap: 14px; margin: 18px 0; }
+.card { border: 1px solid #d8dde3; border-radius: 8px; padding: 12px 18px;
+  min-width: 150px; }
+.card .v { font-size: 24px; font-weight: 650; color: #1f5fa8; }
+.card .k { font-size: 12.5px; color: #5a6a78; text-transform: uppercase;
+  letter-spacing: 0.04em; }
+footer { margin-top: 44px; color: #5a6a78; font-size: 13px;
+  border-top: 1px solid #d8dde3; padding-top: 12px; }
+</style></head>
+<body><main>
+<h1>Validation report</h1>
+<p class="sub">Patient-level validation · 30 patients
+(12 positive, 18 negative) ·
+sample prevalence 40.0% · 80 input rows</p>
+
+<div class="headline">
+  <div class="card"><div class="k">AUC</div>
+    <div class="v">0.838</div>
+    <div>95% CI 0.662–0.967</div></div>
+  <div class="card"><div class="k">Brier score</div>
+    <div class="v">0.159</div>
+    <div>lower is better</div></div>
+  <div class="card"><div class="k">Sensitivity @ 0.50</div>
+    <div class="v">0.750</div>
+    <div>specificity 0.833</div></div>
+  <div class="card"><div class="k">PPV @ 0.50</div>
+    <div class="v">0.750</div>
+    <div>NPV 0.833</div></div>
+</div>
+
+<h2>Read this first</h2>
+<div class="warn"><ul><li>Small cohort: 30 patients. Every number in this report is an estimate with wide uncertainty, not a settled fact.</li><li>Only 12 positive cases. Sensitivity, calibration and the AUC interval are all fragile at this count.</li><li>The AUC confidence interval is wide (0.66 to 0.97). The true discrimination could plausibly sit anywhere in that range.</li><li>10 of 10 calibration bins contain fewer than 10 patients, so the calibration curve is unstable. Read it as a rough shape, not a measurement.</li><li>These numbers assume the predictions are out-of-fold (each patient predicted by a model that never saw them in training) or from a held-out test set. If epochs or hyperparameters were selected by looking at these same predictions, the numbers are optimistic, and this tool cannot detect that from the CSV alone.</li><li>This report describes performance in this sample only. It does not establish clinical validity, safety, or usefulness in any other population. External validation on new patients is still required.</li></ul></div>
+
+<h2>Discrimination</h2>
+<p>AUC 0.838 with a patient-level bootstrap 95% confidence interval
+of 0.662 to 0.967. Resampling was by patient, not by row, so
+patients contributing several images do not count several times. The
+interval describes sampling uncertainty in this cohort; it does not remove
+bias from how the cohort or the labels were assembled.</p>
+
+<h2>Threshold performance</h2>
+<table>
+<tr><th>Measure</th><th>Value</th></tr>
+<tr><td>Threshold</td><td>0.50</td></tr>
+<tr><td>True positives / false negatives</td><td>9 / 3</td></tr>
+<tr><td>True negatives / false positives</td><td>15 / 3</td></tr>
+<tr><td>Sensitivity</td><td>0.750</td></tr>
+<tr><td>Specificity</td><td>0.833</td></tr>
+<tr><td>PPV (sample prevalence)</td><td>0.750</td></tr>
+<tr><td>NPV (sample prevalence)</td><td>0.833</td></tr>
+<tr><td>Balanced accuracy</td><td>0.792</td></tr>
+</table>
+
+        <p>At a population prevalence of 5.0% (instead of
+        the 40.0% in this sample), the same sensitivity
+        and specificity give <strong>PPV 0.191</strong> and
+        <strong>NPV 0.984</strong>. Predictive values move with
+        prevalence; the sample values above do not transfer to a screening
+        population on their own.</p>
+
+<h2>Calibration</h2>
+<p>Calibration intercept -0.046 (0 is ideal) and slope
+1.613 (1 is ideal), from logistic regression of the outcome
+on the logit of the predicted probability. Brier score 0.159.
+Point size in the plot grows with the number of patients in the bin.</p>
+<div class="plots"><figure><svg width="460" height="340" role="img" aria-label="Calibration plot"><rect x="46" y="14" width="400" height="288" fill="#fbfbfc" stroke="#d8dde3"/><line x1="46" y1="302" x2="46" y2="14" stroke="#e7ebef"/><line x1="46" y1="302" x2="446" y2="302" stroke="#e7ebef"/><text x="46" y="320" font-size="11" text-anchor="middle" fill="#555">0.00</text><text x="40" y="306" font-size="11" text-anchor="end" fill="#555">0.00</text><line x1="146.0" y1="302" x2="146.0" y2="14" stroke="#e7ebef"/><line x1="46" y1="230.0" x2="446" y2="230.0" stroke="#e7ebef"/><text x="146.0" y="320" font-size="11" text-anchor="middle" fill="#555">0.25</text><text x="40" y="234.0" font-size="11" text-anchor="end" fill="#555">0.25</text><line x1="246.0" y1="302" x2="246.0" y2="14" stroke="#e7ebef"/><line x1="46" y1="158.0" x2="446" y2="158.0" stroke="#e7ebef"/><text x="246.0" y="320" font-size="11" text-anchor="middle" fill="#555">0.50</text><text x="40" y="162.0" font-size="11" text-anchor="end" fill="#555">0.50</text><line x1="346.0" y1="302" x2="346.0" y2="14" stroke="#e7ebef"/><line x1="46" y1="86.0" x2="446" y2="86.0" stroke="#e7ebef"/><text x="346.0" y="320" font-size="11" text-anchor="middle" fill="#555">0.75</text><text x="40" y="90.0" font-size="11" text-anchor="end" fill="#555">0.75</text><line x1="446.0" y1="302" x2="446.0" y2="14" stroke="#e7ebef"/><line x1="46" y1="14.0" x2="446" y2="14.0" stroke="#e7ebef"/><text x="446.0" y="320" font-size="11" text-anchor="middle" fill="#555">1.00</text><text x="40" y="18.0" font-size="11" text-anchor="end" fill="#555">1.00</text><line x1="46" y1="302" x2="446" y2="14" stroke="#9aa5b1" stroke-dasharray="5 4"/><polyline points="63.9,302.0 87.6,302.0 154.7,254.0 180.0,244.4 226.4,206.0 260.1,110.0 314.2,158.0 349.6,14.0 392.4,14.0 442.0,14.0" fill="none" stroke="#1f5fa8" stroke-width="2"/><circle cx="63.9" cy="302.0" r="4.7" fill="#1f5fa8" fill-opacity="0.75"/><circle cx="87.6" cy="302.0" r="4.0" fill="#1f5fa8" fill-opacity="0.75"/><circle cx="154.7" cy="254.0" r="5.4" fill="#1f5fa8" fill-opacity="0.75"/><circle cx="180.0" cy="244.4" r="5.2" fill="#1f5fa8" fill-opacity="0.75"/><circle cx="226.4" cy="206.0" r="4.7" fill="#1f5fa8" fill-opacity="0.75"/><circle cx="260.1" cy="110.0" r="5.4" fill="#1f5fa8" fill-opacity="0.75"/><circle cx="314.2" cy="158.0" r="4.4" fill="#1f5fa8" fill-opacity="0.75"/><circle cx="349.6" cy="14.0" r="4.0" fill="#1f5fa8" fill-opacity="0.75"/><circle cx="392.4" cy="14.0" r="4.4" fill="#1f5fa8" fill-opacity="0.75"/><circle cx="442.0" cy="14.0" r="4.0" fill="#1f5fa8" fill-opacity="0.75"/><text x="246.0" y="336" font-size="12" text-anchor="middle" fill="#333">Mean predicted probability</text><text x="14" y="158.0" font-size="12" transform="rotate(-90 14 158.0)" text-anchor="middle" fill="#333">Observed event rate</text></svg>
+<figcaption>Dashed line: perfect calibration. Bins with few patients are
+unstable; treat the shape as indicative only.</figcaption></figure></div>
+<table>
+<tr><th>Predicted bin</th><th>Patients</th><th>Events</th>
+<th>Mean predicted</th><th>Observed rate</th></tr>
+<tr><td>0.0–0.1</td><td>3</td><td>0</td><td>0.045</td><td>0.000</td></tr><tr><td>0.1–0.2</td><td>1</td><td>0</td><td>0.104</td><td>0.000</td></tr><tr><td>0.2–0.3</td><td>6</td><td>1</td><td>0.272</td><td>0.167</td></tr><tr><td>0.3–0.4</td><td>5</td><td>1</td><td>0.335</td><td>0.200</td></tr><tr><td>0.4–0.5</td><td>3</td><td>1</td><td>0.451</td><td>0.333</td></tr><tr><td>0.5–0.6</td><td>6</td><td>4</td><td>0.535</td><td>0.667</td></tr><tr><td>0.6–0.7</td><td>2</td><td>1</td><td>0.670</td><td>0.500</td></tr><tr><td>0.7–0.8</td><td>1</td><td>1</td><td>0.759</td><td>1.000</td></tr><tr><td>0.8–0.9</td><td>2</td><td>2</td><td>0.866</td><td>1.000</td></tr><tr><td>0.9–1.0</td><td>1</td><td>1</td><td>0.990</td><td>1.000</td></tr>
+</table>
+
+<h2>Decision curve</h2>
+<p>Net benefit across threshold probabilities, against treating everyone and
+treating no one. The model helps only where its curve sits above both
+reference strategies, and only for thresholds that reflect a real clinical
+trade-off between missing a case and a false alarm.</p>
+<div class="plots"><figure><svg width="460" height="340" role="img" aria-label="Decision curve"><rect x="52" y="14" width="394" height="288" fill="#fbfbfc" stroke="#d8dde3"/><text x="52" y="320" font-size="11" text-anchor="middle" fill="#555">0.00</text><text x="150.5" y="320" font-size="11" text-anchor="middle" fill="#555">0.25</text><text x="249.0" y="320" font-size="11" text-anchor="middle" fill="#555">0.50</text><text x="347.5" y="320" font-size="11" text-anchor="middle" fill="#555">0.75</text><text x="446.0" y="320" font-size="11" text-anchor="middle" fill="#555">1.00</text><text x="46" y="306.0" font-size="11" text-anchor="end" fill="#555">-0.22</text><text x="46" y="162.0" font-size="11" text-anchor="end" fill="#555">0.11</text><text x="46" y="18.0" font-size="11" text-anchor="end" fill="#555">0.43</text><polyline points="55.9,31.5 59.9,34.2 63.8,37.0 67.8,39.8 71.7,42.8 75.6,45.7 79.6,48.8 83.5,51.9 87.5,55.1 91.4,58.3 95.3,61.6 99.3,65.0 103.2,68.5 107.2,72.0 111.1,75.7 115.0,79.4 119.0,83.2 122.9,87.1 126.9,91.1 130.8,95.2 134.7,99.4 138.7,103.8 142.6,108.2 146.6,112.7 150.5,117.4 154.4,122.2 158.4,127.1 162.3,132.2 166.3,137.4 170.2,142.7 174.1,148.2 178.1,153.9 182.0,159.7 186.0,165.7 189.9,171.9 193.8,178.3 197.8,184.9 201.7,191.7 205.7,198.7 209.6,206.0 213.5,213.5 217.5,221.3 221.4,229.3 225.4,237.6 229.3,246.3 233.2,255.2 237.2,264.5 241.1,274.2 245.1,284.2 249.0,294.6 252.9,302.0 256.9,302.0 260.8,302.0 264.8,302.0 268.7,302.0 272.6,302.0 276.6,302.0 280.5,302.0 284.5,302.0 288.4,302.0 292.3,302.0 296.3,302.0 300.2,302.0 304.2,302.0 308.1,302.0 312.0,302.0 316.0,302.0 319.9,302.0 323.9,302.0 327.8,302.0 331.7,302.0 335.7,302.0 339.6,302.0 343.6,302.0 347.5,302.0 351.4,302.0 355.4,302.0 359.3,302.0 363.3,302.0 367.2,302.0 371.1,302.0 375.1,302.0 379.0,302.0 383.0,302.0 386.9,302.0 390.8,302.0 394.8,302.0 398.7,302.0 402.7,302.0 406.6,302.0 410.5,302.0 414.5,302.0 418.4,302.0 422.4,302.0 426.3,302.0 430.2,302.0 434.2,302.0 438.1,302.0 442.1,302.0" fill="none" stroke="#b0653a" stroke-width="2" stroke-dasharray="5 4"/><polyline points="55.9,206.0 59.9,206.0 63.8,206.0 67.8,206.0 71.7,206.0 75.6,206.0 79.6,206.0 83.5,206.0 87.5,206.0 91.4,206.0 95.3,206.0 99.3,206.0 103.2,206.0 107.2,206.0 111.1,206.0 115.0,206.0 119.0,206.0 122.9,206.0 126.9,206.0 130.8,206.0 134.7,206.0 138.7,206.0 142.6,206.0 146.6,206.0 150.5,206.0 154.4,206.0 158.4,206.0 162.3,206.0 166.3,206.0 170.2,206.0 174.1,206.0 178.1,206.0 182.0,206.0 186.0,206.0 189.9,206.0 193.8,206.0 197.8,206.0 201.7,206.0 205.7,206.0 209.6,206.0 213.5,206.0 217.5,206.0 221.4,206.0 225.4,206.0 229.3,206.0 233.2,206.0 237.2,206.0 241.1,206.0 245.1,206.0 249.0,206.0 252.9,206.0 256.9,206.0 260.8,206.0 264.8,206.0 268.7,206.0 272.6,206.0 276.6,206.0 280.5,206.0 284.5,206.0 288.4,206.0 292.3,206.0 296.3,206.0 300.2,206.0 304.2,206.0 308.1,206.0 312.0,206.0 316.0,206.0 319.9,206.0 323.9,206.0 327.8,206.0 331.7,206.0 335.7,206.0 339.6,206.0 343.6,206.0 347.5,206.0 351.4,206.0 355.4,206.0 359.3,206.0 363.3,206.0 367.2,206.0 371.1,206.0 375.1,206.0 379.0,206.0 383.0,206.0 386.9,206.0 390.8,206.0 394.8,206.0 398.7,206.0 402.7,206.0 406.6,206.0 410.5,206.0 414.5,206.0 418.4,206.0 422.4,206.0 426.3,206.0 430.2,206.0 434.2,206.0 438.1,206.0 442.1,206.0" fill="none" stroke="#9aa5b1" stroke-width="2" /><polyline points="55.9,31.5 59.9,33.9 63.8,36.5 67.8,38.6 71.7,41.2 75.6,43.9 79.6,46.6 83.5,49.3 87.5,52.1 91.4,53.4 95.3,54.3 99.3,57.0 103.2,59.7 107.2,62.4 111.1,65.3 115.0,68.2 119.0,71.1 122.9,74.2 126.9,77.3 130.8,80.5 134.7,83.7 138.7,87.1 142.6,90.5 146.6,94.1 150.5,97.7 154.4,111.0 158.4,109.1 162.3,106.7 166.3,103.9 170.2,100.5 174.1,118.0 178.1,113.9 182.0,116.5 186.0,111.6 189.9,114.0 193.8,108.2 197.8,101.7 201.7,103.6 205.7,105.5 209.6,107.5 213.5,109.6 217.5,111.8 221.4,102.9 225.4,104.7 229.3,121.4 233.2,123.4 237.2,125.5 241.1,127.6 245.1,115.6 249.0,117.4 252.9,148.7 256.9,149.4 260.8,150.7 264.8,152.1 268.7,153.5 272.6,155.0 276.6,156.5 280.5,137.8 284.5,138.6 288.4,139.5 292.3,155.3 296.3,156.3 300.2,157.3 304.2,158.4 308.1,159.6 312.0,160.8 316.0,132.2 319.9,146.9 323.9,146.9 327.8,146.9 331.7,146.9 335.7,146.9 339.6,146.9 343.6,146.9 347.5,146.9 351.4,161.7 355.4,161.7 359.3,161.7 363.3,161.7 367.2,161.7 371.1,161.7 375.1,161.7 379.0,161.7 383.0,161.7 386.9,176.5 390.8,176.5 394.8,176.5 398.7,176.5 402.7,176.5 406.6,191.2 410.5,191.2 414.5,191.2 418.4,191.2 422.4,191.2 426.3,191.2 430.2,191.2 434.2,191.2 438.1,191.2 442.1,191.2" fill="none" stroke="#1f5fa8" stroke-width="2" /><line x1="62" y1="26" x2="84" y2="26" stroke="#1f5fa8" stroke-width="2"/><text x="90" y="30" font-size="12" fill="#333">Model</text><line x1="62" y1="43" x2="84" y2="43" stroke="#b0653a" stroke-width="2"/><text x="90" y="47" font-size="12" fill="#333">Treat all</text><line x1="62" y1="60" x2="84" y2="60" stroke="#9aa5b1" stroke-width="2"/><text x="90" y="64" font-size="12" fill="#333">Treat none</text><text x="249.0" y="336" font-size="12" text-anchor="middle" fill="#333">Threshold probability</text><text x="14" y="158.0" font-size="12" transform="rotate(-90 14 158.0)" text-anchor="middle" fill="#333">Net benefit</text></svg>
+<figcaption>Net benefit in units of true positives per patient, penalised
+for false positives at each threshold.</figcaption></figure></div>
+<table>
+<tr><th>Threshold</th><th>Model</th><th>Treat all</th><th>Treat none</th></tr>
+<tr><td>0.05</td><td>0.3719</td><td>0.3684</td><td>0</td></tr><tr><td>0.10</td><td>0.3444</td><td>0.3333</td><td>0</td></tr><tr><td>0.15</td><td>0.3176</td><td>0.2941</td><td>0</td></tr><tr><td>0.20</td><td>0.2833</td><td>0.2500</td><td>0</td></tr><tr><td>0.25</td><td>0.2444</td><td>0.2000</td><td>0</td></tr><tr><td>0.30</td><td>0.2381</td><td>0.1429</td><td>0</td></tr><tr><td>0.35</td><td>0.2077</td><td>0.0769</td><td>0</td></tr><tr><td>0.40</td><td>0.2222</td><td>0.0000</td><td>0</td></tr><tr><td>0.45</td><td>0.1909</td><td>-0.0909</td><td>0</td></tr><tr><td>0.50</td><td>0.2000</td><td>-0.2000</td><td>0</td></tr><tr><td>0.55</td><td>0.1185</td><td>-0.3333</td><td>0</td></tr><tr><td>0.60</td><td>0.1500</td><td>-0.5000</td><td>0</td></tr><tr><td>0.65</td><td>0.1048</td><td>-0.7143</td><td>0</td></tr><tr><td>0.70</td><td>0.1333</td><td>-1.0000</td><td>0</td></tr><tr><td>0.75</td><td>0.1333</td><td>-1.4000</td><td>0</td></tr><tr><td>0.80</td><td>0.1000</td><td>-2.0000</td><td>0</td></tr><tr><td>0.85</td><td>0.0667</td><td>-3.0000</td><td>0</td></tr><tr><td>0.90</td><td>0.0333</td><td>-5.0000</td><td>0</td></tr><tr><td>0.95</td><td>0.0333</td><td>-11.0000</td><td>0</td></tr>
+</table>
+
+<h2>Leakage check</h2>
+<p>No patient appears in both train and test splits.</p><p>Train patients: 30; test patients: 30; overlap: 0.</p>
+
+<footer>Generated by honest-validation. This report summarises performance in
+one sample. It is not evidence of clinical validity and must not be used to
+justify clinical deployment.</footer>
+</main></body></html>

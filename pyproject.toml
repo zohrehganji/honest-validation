@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "honest-validation"
+version = "0.1.0"
+description = "Patient-level validation toolkit for small-cohort medical imaging prediction models: AUC interval, calibration, prevalence-adjusted predictive values, decision curve, leakage check."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Zohreh Ganji" }]
+keywords = ["medical imaging", "validation", "calibration", "decision curve", "auc"]
+dependencies = ["numpy>=1.21"]
+
+[project.scripts]
+honest-validation = "honest_validation.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
